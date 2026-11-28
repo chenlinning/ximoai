@@ -17,7 +17,7 @@ var ximoAIModelBrandRules = []modelBrandRule{
 	{brand: "DeepSeek", prefixes: []string{"deepseek"}},
 	{brand: "Qwen", prefixes: []string{"qwen", "qwq", "wan"}},
 	{brand: "Doubao", prefixes: []string{"doubao", "seedream", "seedance"}},
-	{brand: "Moonshot AI", prefixes: []string{"kimi", "moonshot"}},
+	{brand: "Moonshot AI", prefixes: []string{"kimi", "moonshot", "k3"}},
 	{brand: "Zhipu AI", prefixes: []string{"zhipu", "glm", "cogview", "cogvideo"}},
 	{brand: "MiniMax", prefixes: []string{"minimax"}},
 	{brand: "Meta", prefixes: []string{"meta", "llama"}},

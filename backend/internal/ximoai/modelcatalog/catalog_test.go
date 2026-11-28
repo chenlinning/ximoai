@@ -125,3 +125,22 @@ func TestGPT62MetadataUsesHTTPReasoningLevels(t *testing.T) {
 		}
 	}
 }
+
+func TestKimiK31MetadataUsesRequiredReasoningLevels(t *testing.T) {
+	for _, model := range []string{"k3.1-pro", "k3.1-pro-highspeed"} {
+		for _, platform := range []string{"kimi", "moonshot", "compatible-alias"} {
+			metadata, ok := PublicMetadataFor(platform, model)
+			if !ok {
+				t.Fatalf("missing verified metadata for %s/%s", platform, model)
+			}
+			want := []string{"low", "high", "max"}
+			if metadata.Brand != "Moonshot AI" || !reflect.DeepEqual(metadata.ReasoningLevels, want) || metadata.ThinkingSupported {
+				t.Fatalf("unexpected metadata for %s/%s: %#v", platform, model, metadata)
+			}
+			if !reflect.DeepEqual(metadata.Types, []string{"conversation"}) ||
+				!reflect.DeepEqual(metadata.InvocationModes, []string{"sync", "stream"}) {
+				t.Fatalf("unexpected invocation metadata: %#v", metadata)
+			}
+		}
+	}
+}
