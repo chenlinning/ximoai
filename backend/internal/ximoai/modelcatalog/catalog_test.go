@@ -105,8 +105,8 @@ func TestClaude52MetadataSupportsEffortWithoutThinkingToggle(t *testing.T) {
 	}
 }
 
-func TestGPT62MetadataUsesHTTPReasoningLevels(t *testing.T) {
-	for _, model := range []string{"gpt-6.2-sol", "gpt-6.2-astra"} {
+func TestGPT62And63MetadataUsesHTTPReasoningLevels(t *testing.T) {
+	for _, model := range []string{"gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.3-astra-2026-12-11"} {
 		for _, platform := range []string{"openai", "compatible-alias"} {
 			metadata, ok := PublicMetadataFor(platform, model)
 			if !ok {

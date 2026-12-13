@@ -57,8 +57,8 @@ func TestAutomaticClaude52MetadataUsesMappedUpstreamModel(t *testing.T) {
 	require.NotContains(t, string(raw), "claude-fable-5-2")
 }
 
-func TestGPT62ModelPlazaPreservesAliasAndAdministratorOverride(t *testing.T) {
-	for _, upstreamModel := range []string{"gpt-6.2-sol", "gpt-6.2-astra"} {
+func TestGPT62And63ModelPlazaPreservesAliasAndAdministratorOverride(t *testing.T) {
+	for _, upstreamModel := range []string{"gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.3-astra-2026-12-11"} {
 		input := modelMetadataResolutionInput{
 			Platform: service.PlatformOpenAI, Model: "public-model",
 			RecognitionModel: upstreamModel, Protocol: "openai",
