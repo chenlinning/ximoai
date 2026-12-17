@@ -158,6 +158,10 @@ func resolveAutomaticModelMetadata(input modelMetadataResolutionInput) modelMeta
 		case string(service.BillingModeVideo):
 			appendModelMetadata(&metadata, modelTypeVideo, modelInvocationAsync)
 		case string(service.BillingModePerRequest):
+			if input.Platform == service.PlatformOpenAI && service.IsGPTImageGenerationModel(input.RecognitionModel) {
+				appendModelMetadata(&metadata, modelTypeImage, modelInvocationSync, modelInvocationAsync)
+				continue
+			}
 			resolvePerRequestModelMetadata(&metadata, input.Capabilities)
 		}
 	}

@@ -25,6 +25,21 @@ func TestBuildModelPlazaMetadataReturnsCompactPublicContract(t *testing.T) {
 	require.Nil(t, details.Editor)
 }
 
+func TestModelPlazaPerRequestImageAliasesUseMappedTarget(t *testing.T) {
+	platform, ok := ximoAIModelPlazaPlatformFor(service.PlatformOpenAI)
+	require.True(t, ok)
+	input := modelMetadataResolutionInput{
+		Platform: service.PlatformOpenAI, Model: "custom-img", RecognitionModel: "gpt-image-2.6-flare",
+		Capabilities: platform.Capabilities, BillingModes: []string{string(service.BillingModePerRequest)},
+	}
+	image := buildModelPlazaMetadata(input, nil, false)
+	require.Equal(t, []string{modelTypeImage}, image.Types)
+	require.ElementsMatch(t, []string{modelInvocationSync, modelInvocationAsync}, image.InvocationModes)
+
+	input.Model, input.RecognitionModel = "gpt-image-fake", "custom-text"
+	require.Equal(t, []string{modelTypeConversation}, buildModelPlazaMetadata(input, nil, false).Types)
+}
+
 func TestAutomaticMetadataUsesActualUpstreamModelForFixedPlatform(t *testing.T) {
 	details := buildModelPlazaMetadata(modelMetadataResolutionInput{
 		Platform:         service.PlatformOpenAI,

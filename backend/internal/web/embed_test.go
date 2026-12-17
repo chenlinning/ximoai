@@ -813,6 +813,25 @@ func TestFrontendServer_Middleware(t *testing.T) {
 	})
 }
 
+func TestEmbeddedFrontendPassesVideoFileRequestsToGateway(t *testing.T) {
+	server, err := NewFrontendServer(&mockSettingsProvider{})
+	require.NoError(t, err)
+	for name, frontend := range map[string]gin.HandlerFunc{"settings": server.Middleware(), "legacy": ServeEmbeddedFrontend()} {
+		t.Run(name, func(t *testing.T) {
+			router := gin.New()
+			router.Use(frontend)
+			gateway := func(c *gin.Context) { c.AbortWithStatus(http.StatusUnauthorized) }
+			router.POST("/files", gateway)
+			router.DELETE("/files/:file_id", gateway)
+			for method, path := range map[string]string{http.MethodPost: "/files", http.MethodDelete: "/files/file-123"} {
+				w := httptest.NewRecorder()
+				router.ServeHTTP(w, httptest.NewRequest(method, path, nil))
+				assert.Equal(t, http.StatusUnauthorized, w.Code, "%s %s", method, path)
+			}
+		})
+	}
+}
+
 func TestEmbeddedFrontendBypassesBareVideoAPIRoutes(t *testing.T) {
 	for _, path := range []string{
 		"/videos/generations",
