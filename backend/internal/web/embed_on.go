@@ -99,19 +99,25 @@ func (s *FrontendServer) Middleware() gin.HandlerFunc {
 			cleanPath = "index.html"
 		}
 
-		// Missing static resources must not receive or cache the SPA document.
-		if cleanPath == "index.html" || !s.fileExists(cleanPath) {
-			if shouldReturnStaticNotFound(cleanPath) {
-				c.Status(http.StatusNotFound)
-				c.Abort()
-				return
-			}
+		// For index.html, always serve with injected settings
+		if cleanPath == "index.html" {
 			s.serveIndexHTML(c)
 			return
 		}
 
 		// Try local override first
 		if s.tryServeOverride(c, cleanPath) {
+			return
+		}
+
+		// Missing embedded files: return 404 + no-store for /assets/* so version
+		// transitions never serve or cache index.html as a JS/CSS bundle.
+		if !s.fileExists(cleanPath) {
+			if isEmbeddedAssetPath(cleanPath) || shouldReturnStaticNotFound(cleanPath) {
+				serveMissingAsset(c)
+				return
+			}
+			s.serveIndexHTML(c)
 			return
 		}
 
@@ -242,9 +248,6 @@ func injectSiteFavicon(html, settingsJSON []byte) []byte {
 	if logoURL == "" {
 		return html
 	}
-	// Keep large inline logos in __APP_CONFIG__ only. The frontend applies the
-	// configured favicon during bootstrap; duplicating the same data URL in
-	// index.html makes every uncached document unnecessarily large.
 	if strings.HasPrefix(strings.ToLower(logoURL), "data:image/") {
 		return html
 	}
@@ -339,26 +342,32 @@ func ServeEmbeddedFrontend() gin.HandlerFunc {
 			cleanPath = "index.html"
 		}
 
-		if file, err := distFS.Open(cleanPath); err == nil {
-			_ = file.Close()
-			// Try local override first
+		if cleanPath != "index.html" {
 			if tryServeOverrideFile(c, overrideDir, cleanPath) {
 				return
 			}
+		}
+
+		if file, err := distFS.Open(cleanPath); err == nil {
+			_ = file.Close()
 			applyStaticAssetCacheHeaders(c.Writer.Header(), cleanPath)
 			fileServer.ServeHTTP(c.Writer, c.Request)
 			c.Abort()
 			return
 		}
 
-		if shouldReturnStaticNotFound(cleanPath) {
-			c.Status(http.StatusNotFound)
-			c.Abort()
+		if cleanPath != "index.html" && (isEmbeddedAssetPath(cleanPath) || shouldReturnStaticNotFound(cleanPath)) {
+			serveMissingAsset(c)
 			return
 		}
-
 		serveIndexHTML(c, distFS)
 	}
+}
+
+func serveMissingAsset(c *gin.Context) {
+	c.Header("Cache-Control", missingAssetCacheControl)
+	c.String(http.StatusNotFound, "asset not found")
+	c.Abort()
 }
 
 func shouldReturnStaticNotFound(cleanPath string) bool {
@@ -366,9 +375,7 @@ func shouldReturnStaticNotFound(cleanPath string) bool {
 	if lower == "favicon.ico" || strings.HasPrefix(lower, "assets/") {
 		return true
 	}
-	for _, prefix := range []string{
-		".git/", ".well-known/", "cgi-bin/", "phpmyadmin/", "wp-admin/", "wp-content/",
-	} {
+	for _, prefix := range []string{".git/", ".well-known/", "cgi-bin/", "phpmyadmin/", "wp-admin/", "wp-content/"} {
 		if strings.HasPrefix(lower, prefix) {
 			return true
 		}
