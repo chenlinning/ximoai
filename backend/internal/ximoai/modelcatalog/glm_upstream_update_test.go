@@ -6,7 +6,7 @@ import (
 )
 
 func TestGLMForcedThinkingModelMetadata(t *testing.T) {
-	for _, model := range []string{"glm-5.3", "glm-5.3-flash", "glm-5.3-flashx", "glm-5.4"} {
+	for _, model := range []string{"glm-5.3", "glm-5.3-flash", "glm-5.3-flashx", "glm-5.3-flashx-legal", "glm-5.4"} {
 		metadata, ok := PublicMetadataFor("zhipu", model)
 		if !ok {
 			t.Fatalf("missing GLM metadata for %s", model)

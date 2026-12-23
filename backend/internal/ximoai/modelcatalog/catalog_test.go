@@ -90,8 +90,8 @@ func TestPublicMetadataSeparatesReasoningLevelsFromThinkingToggle(t *testing.T) 
 	}
 }
 
-func TestClaude52MetadataSupportsEffortWithoutThinkingToggle(t *testing.T) {
-	for _, model := range []string{"claude-fable-5-2", "claude-mythos-5-2"} {
+func TestClaude52And56MetadataSupportsEffortWithoutThinkingToggle(t *testing.T) {
+	for _, model := range []string{"claude-fable-5-2", "claude-mythos-5-2", "claude-opus-5-6", "claude-sonnet-5-6"} {
 		for _, platform := range []string{"anthropic", "compatible-alias"} {
 			metadata, ok := PublicMetadataFor(platform, model)
 			if !ok {
@@ -127,7 +127,7 @@ func TestGPT62And63MetadataUsesHTTPReasoningLevels(t *testing.T) {
 }
 
 func TestKimiK31MetadataUsesRequiredReasoningLevels(t *testing.T) {
-	for _, model := range []string{"k3.1-pro", "k3.1-pro-highspeed"} {
+	for _, model := range []string{"k3.1-pro", "k3.1-pro-highspeed", "kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"} {
 		for _, platform := range []string{"kimi", "moonshot", "compatible-alias"} {
 			metadata, ok := PublicMetadataFor(platform, model)
 			if !ok {
